@@ -100,6 +100,12 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       padding-block: 24px 16px;
     }
 
+    /* Nav always gets its own row on phones (as in the mockup), so a font swap
+       can't change whether it wraps and shift the page (CLS). */
+    nav {
+      flex-basis: 100%;
+    }
+
     ul {
       column-gap: 24px;
     }

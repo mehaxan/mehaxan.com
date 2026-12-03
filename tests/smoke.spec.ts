@@ -88,3 +88,21 @@ test('feeds and sitemap are published', async ({ request }) => {
   const og = await request.get('/og/default.png');
   expect(og.headers()['content-type']).toBe('image/png');
 });
+
+test('page layout above the fold does not depend on web fonts (no CLS on font swap)', async ({
+  browser,
+}) => {
+  for (const path of ['/', '/work', '/writing', '/about', '/contact']) {
+    const tops: number[] = [];
+    for (const blockFonts of [true, false]) {
+      const page = await browser.newPage({ viewport: { width: 412, height: 823 } });
+      if (blockFonts) await page.route(/\.woff2?$/, (route) => route.abort());
+      await page.route(/cal\.com|challenges\.cloudflare\.com/, (route) => route.abort());
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      tops.push(await page.locator('main').evaluate((el) => el.getBoundingClientRect().top));
+      await page.close();
+    }
+    expect(tops[0], `${path} main starts at the same y with and without web fonts`).toBe(tops[1]);
+  }
+});

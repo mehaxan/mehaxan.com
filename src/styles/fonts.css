@@ -5,3 +5,44 @@
 @import '@fontsource/schibsted-grotesk/latin-600.css';
 @import '@fontsource/schibsted-grotesk/latin-600-italic.css';
 @import '@fontsource/schibsted-grotesk/latin-700.css';
+
+/*
+ * Metric-matched fallbacks shown until the web fonts load, so the swap doesn't
+ * reflow text (CLS). Values measured against the real fonts: both are almost
+ * exactly Arial's width. Liberation Sans is Arial's metric twin on Linux.
+ */
+@font-face {
+  font-family: 'Hanken Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'),
+    local('Helvetica');
+  font-weight: 400 500;
+  size-adjust: 101%;
+  ascent-override: 99%;
+  descent-override: 29.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Hanken Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Helvetica Bold');
+  font-weight: 600 700;
+  size-adjust: 101%;
+  ascent-override: 99%;
+  descent-override: 29.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Schibsted Fallback';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Helvetica Bold');
+  font-weight: 500 700;
+  size-adjust: 100%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}

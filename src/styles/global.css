@@ -11,8 +11,8 @@
   --accent: #1e4a37;
   --on-accent: #ffffff;
 
-  --font-heading: 'Schibsted Grotesk', system-ui, sans-serif;
-  --font-body: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-heading: 'Schibsted Grotesk', 'Schibsted Fallback', Arial, sans-serif;
+  --font-body: 'Hanken Grotesk', 'Hanken Fallback', Arial, sans-serif;
 
   --container: 1080px;
   --gutter: 32px;
