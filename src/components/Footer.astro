@@ -1,0 +1,55 @@
+---
+/** Site footer: copyright and social links. */
+import ExternalLink from './ExternalLink.astro';
+import { site } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="container footer">
+  <span>
+    © {year} {site.name}
+  </span>
+  <nav aria-label="Social">
+    <ul>
+      {site.socials.map((s) => (
+        <li>
+          <ExternalLink href={s.href}>{s.label}</ExternalLink>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 32px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+</style>

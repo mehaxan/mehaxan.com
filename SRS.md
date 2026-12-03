@@ -57,7 +57,7 @@ An Astro site with Markdown content collections, deployed as one Node service on
 | SEO | `@astrojs/sitemap`, `@astrojs/rss`, OG images generated at build (satori or `astro-og-canvas`) |  |
 | Hosting | Railway (project `portfolio`), domain mehaxan.com | GitHub-connected; deploys `main` after CI passes. DNS stays on Cloudflare |
 | Quality | ESLint, Prettier, `astro check`, Lighthouse CI, Playwright smoke tests | Run in GitHub Actions against a local production build |
-| Package manager | pnpm | Lockfile committed |
+| Package manager | pnpm | Lockfile committed. TypeScript pinned to `~6.0` until `@astrojs/check` and typescript-eslint support TS 7 |
 
 ### Repository structure
 
@@ -230,8 +230,9 @@ Three collections, validated with Zod at build time; a missing required field mu
 
 ```ts
 // src/content.config.ts
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod'; // `z` from 'astro:content' is deprecated in Astro 7
 
 const work = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/work' }),

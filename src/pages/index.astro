@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <section class="container hero">
+    <p class="eyebrow">AI Product Engineer · Dhaka</p>
+    <h1>
+      I help founders turn ideas into AI products <em>that actually ship.</em>
+    </h1>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: 96px 112px;
+  }
+
+  .eyebrow {
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: clamp(42px, 6vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 860px;
+  }
+
+  em {
+    color: var(--accent);
+  }
+</style>

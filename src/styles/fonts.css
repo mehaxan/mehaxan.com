@@ -1,0 +1,7 @@
+/* Self-hosted fonts (latin subset). Only the weights the design uses. */
+@import '@fontsource/hanken-grotesk/latin-400.css';
+@import '@fontsource/hanken-grotesk/latin-500.css';
+@import '@fontsource/hanken-grotesk/latin-600.css';
+@import '@fontsource/schibsted-grotesk/latin-600.css';
+@import '@fontsource/schibsted-grotesk/latin-600-italic.css';
+@import '@fontsource/schibsted-grotesk/latin-700.css';
