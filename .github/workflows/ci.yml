@@ -42,7 +42,7 @@ jobs:
       - name: Drafts and hidden pages are not published
         run: |
           test ! -e dist/client/videos/index.html
-          test ! -e dist/client/writing/three-questions-before-a-chatbot/index.html
+          test ! -e dist/client/writing/rag-app-in-three-weeks/index.html
       - name: E2E tests (production build)
         run: pnpm test:e2e
 

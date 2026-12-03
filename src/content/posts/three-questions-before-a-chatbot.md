@@ -2,9 +2,9 @@
 title: Three questions to ask before adding a chatbot to your product
 description: Most AI chatbots get ignored by users. These three questions tell you, before you spend money, whether yours will be different.
 category: ai-for-founders
-date: 2026-12-17
+date: 2026-12-03
 featured: true
-draft: true # Sample text from the mockup. Publish once rewritten in Mehedi's voice.
+draft: false
 ---
 
 Every founder I talk to this year wants "some AI" in their product. Usually that means a chatbot in the corner of the screen. Most of those chatbots get opened once and never again.
