@@ -1,7 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTABand from '../components/CTABand.astro';
-import Placeholder from '../components/Placeholder.astro';
+import headshot from '../assets/headshot.webp';
 import RuleList from '../components/RuleList.astro';
 import TimelineRow from '../components/TimelineRow.astro';
 import { personJsonLd } from '../lib/seo';
@@ -22,7 +23,14 @@ import { personJsonLd } from '../lib/seo';
         their place.
       </p>
     </div>
-    <Placeholder label="Headshot" radius="panel" class="headshot" />
+    <Image
+      src={headshot}
+      alt="Mehedi Hasan, smiling, in glasses and a dark sweater"
+      class="headshot"
+      widths={[360, 460]}
+      sizes="360px"
+      loading="eager"
+    />
   </section>
 
   <section class="container path">
@@ -126,7 +134,10 @@ import { personJsonLd } from '../lib/seo';
 
   .hero :global(.headshot) {
     flex: 0 1 360px;
+    min-width: 0;
     height: 440px;
+    border-radius: var(--radius-panel);
+    object-fit: cover;
   }
 
   .h2-sm {

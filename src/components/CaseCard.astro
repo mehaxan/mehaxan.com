@@ -19,13 +19,17 @@ const { entry, layout = 'vertical', headingLevel: Heading = 'h3' } = Astro.props
 const { data } = entry;
 const link = workLink(entry);
 const Tag = link ? 'a' : 'div';
+// External project sites open in a new tab, like every other off-site link.
+const external = link?.href.startsWith('http')
+  ? { target: '_blank', rel: 'noopener noreferrer' }
+  : {};
 const status =
   layout === 'horizontal' && data.statusNote
     ? `${statusLabel[data.status]} · ${data.statusNote}`
     : statusLabel[data.status];
 ---
 
-<Tag class:list={['card', layout]} href={link?.href}>
+<Tag class:list={['card', layout]} href={link?.href} {...external}>
   <div class="media">
     {data.cover ? (
       <Image
