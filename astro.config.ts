@@ -14,7 +14,8 @@ export default defineConfig({
   output: 'static',
   adapter: node({ mode: 'standalone', bodySizeLimit: 64 * 1024 }),
   trailingSlash: 'never',
-  build: { format: 'directory' },
+  // Inline all CSS: it's small, and it removes the render-blocking request (CSP allows inline styles).
+  build: { format: 'directory', inlineStylesheets: 'always' },
   security: {
     // Railway terminates TLS and forwards the original host; trust it only for our domains.
     allowedDomains: [

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/precompress.mjs",
     "start": "node server/entry.mjs",
     "preview": "pnpm build && pnpm start",
     "check": "astro check",
