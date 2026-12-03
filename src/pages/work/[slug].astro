@@ -24,6 +24,9 @@ const { entry, next } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 const nextHref = next ? (workLink(next)?.href ?? '/work') : '/work';
+const nextExternal = nextHref.startsWith('http')
+  ? { target: '_blank', rel: 'noopener noreferrer' }
+  : {};
 
 const facts = [
   { label: 'My role', value: data.role },
@@ -89,7 +92,7 @@ const facts = [
   <section class="band">
     <div class="container band-inner">
       {next && (
-        <a class="next" href={nextHref}>
+        <a class="next" href={nextHref} {...nextExternal}>
           <span class="next-label">Next project</span>
           <span class="next-title">{next.data.title} →</span>
         </a>

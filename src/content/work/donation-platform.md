@@ -5,7 +5,7 @@ status: live
 summary: Online giving that volunteers can run without a developer.
 homeSummary: Online giving for a non-profit, built so volunteers can run it without a developer.
 period: '2026'
-stack: [Payments]
+stack: [Angular, NestJS, PostgreSQL, Online payments]
 link:
   href: https://swapnojatrafoundation.org
   label: Visit site

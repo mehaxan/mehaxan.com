@@ -166,7 +166,7 @@ Each page lists its sections top to bottom; copy comes from the mockup unless ma
 ### 5.1 Home `/`
 
 1. **Hero:** eyebrow "AI Product Engineer · Dhaka"; H1 "I help founders turn ideas into AI products *that actually ship.*" (italic part in accent); subline; primary button "Book a 20-minute call" and text link "See selected work" → `/work`.
-2. **Proof strip:** 3 `Stat`s between top and bottom borders: 6+ years / 2,000+ members / ৳10 lakh+ processed.
+2. **Proof strip:** `Stat`s between top and bottom borders: 6+ years. Add a figure only when it is real and verifiable (the alumni member and payment figures were removed in Dec 2026 because the live platform doesn't support them).
 3. **What I do:** 3 columns with a short accent rule above each heading.
 4. **Selected work:** up to 3 `work` entries with `featured: true`, horizontal `CaseCard`s, linking to their case study. Entries without `hasCaseStudy: true` render as a card with no link.
 5. **How we'd work together:** 4 numbered steps in accent numerals.

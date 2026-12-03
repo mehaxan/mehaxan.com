@@ -22,7 +22,10 @@ export async function getVideos(): Promise<CollectionEntry<'videos'>[]> {
 }
 
 export async function getWork(type?: 'product' | 'client'): Promise<CollectionEntry<'work'>[]> {
-  const entries = await getCollection('work', ({ data }) => !type || data.type === type);
+  const entries = await getCollection(
+    'work',
+    ({ data }) => (!type || data.type === type) && (includeUnpublished || !data.draft),
+  );
   return entries.sort((a, b) => a.data.order - b.data.order);
 }
 

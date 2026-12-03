@@ -29,6 +29,7 @@ const work = defineCollection({
       /** Card link when there is no case study, e.g. to the build-in-public posts. */
       link: z.object({ href: z.string(), label: z.string() }).optional(),
       featured: z.boolean().default(false),
+      draft: z.boolean().default(false),
       hasCaseStudy: z.boolean().default(false),
       order: z.number().default(0),
     }),

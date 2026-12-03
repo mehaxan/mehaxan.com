@@ -12,4 +12,5 @@ link:
   label: Follow the build
 featured: true
 order: 2
+draft: true # hidden for now
 ---
