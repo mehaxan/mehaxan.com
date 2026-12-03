@@ -8,4 +8,6 @@ period: '2026'
 stack: [Payments]
 featured: true
 order: 3
+cover: ../../assets/work/donation-hero.webp
+coverAlt: 'Swapnojatra Foundation home page in Bangla, with Donate and Volunteer buttons'
 ---

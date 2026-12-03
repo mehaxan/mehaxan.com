@@ -19,9 +19,12 @@ results:
 featured: true
 hasCaseStudy: true
 order: 1
+cover: ../../assets/work/alumni-hero.webp
+coverAlt: 'CSE DIU Alumni home page: "Reconnect. Grow. Give Back." with Join the Network and Learn more buttons'
 ---
 
-{/* Hero image: add `cover:` to the frontmatter once the screenshot is in src/assets/. */}
+import registration from '../../assets/work/alumni-registration.webp';
+import payment from '../../assets/work/alumni-payment.webp';
 
 ## The problem
 
@@ -35,7 +38,15 @@ TODO: The two or three decisions that mattered most, in plain language a founder
 - TODO: Key feature two
 - TODO: Key feature three
 
-<ImagePair items={[{ label: 'Screenshot: registration' }, { label: 'Screenshot: payment' }]} />
+<ImagePair
+  items={[
+    {
+      label: 'Registration: sign up with Google or email, then complete your profile',
+      src: registration,
+    },
+    { label: 'Donations page: give to scholarships, labs, events and relief', src: payment },
+  ]}
+/>
 
 ## Results
 
