@@ -5,10 +5,10 @@ status: live
 headline: Membership, payments and open books for an alumni association.
 summary: Membership, online payments and public audit reports for the CSE DIU alumni association.
 homeSummary: Membership, online payments and public audit reports for a university alumni association.
-lede: How a volunteer-run alumni association moved membership and payments online, with books every member can see.
+lede: A membership and payments platform for a volunteer-run alumni association, built in one month with AI-assisted coding.
 period: 2023 – now
 role: Sole developer (web app, API, payments)
-timeline: TODO
+timeline: 1 month
 stack: [Angular, NestJS, PostgreSQL, SSLCommerz]
 featured: true
 hasCaseStudy: true
@@ -22,15 +22,17 @@ import payment from '../../assets/work/alumni-payment.webp';
 
 ## The problem
 
-TODO: What was broken before: how members registered and paid, what volunteers struggled with, why it mattered.
+The association's old way of handling membership and payments was slow. It needed one platform that made it faster, for members and for the committee running it.
 
 ## What I built
 
-TODO: The two or three decisions that mattered most, in plain language a founder can follow.
+Three parts mattered most:
 
-- **Membership with online payment.** Members sign up with Google or email and pay their dues through SSLCommerz, with an invoice for every payment.
-- **Open books.** An accounting module publishes audit reports, so members can see where the money goes.
-- **One home for the community.** Events, a job board, mentorship and scholarships, run by volunteers through role-based admin.
+- **Committees.** The association's committees are managed in the platform and shown on the public site.
+- **Payment integration.** Members pay dues and donations online through SSLCommerz, with an invoice for every payment.
+- **Permission management.** Roles decide what each volunteer can see and change.
+
+Around those: sign-up with Google or email, public audit reports, events, a job board, mentorship and scholarships.
 
 <ImagePair
   items={[
@@ -42,6 +44,6 @@ TODO: The two or three decisions that mattered most, in plain language a founder
   ]}
 />
 
-## What I'd do differently
+## How it was built
 
-TODO: One honest lesson. Founders trust a builder who names his mistakes.
+This was my first project built end to end with AI-assisted coding, from planning through to deployment. The whole build took one month.
