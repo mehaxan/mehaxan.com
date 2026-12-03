@@ -37,6 +37,6 @@ node scripts/compare-mockups.mjs URL   # side-by-side screenshots vs the mockup
 
 ## Deploy
 
-Railway builds `main` with `pnpm build` and runs `node server/entry.mjs` (see `railway.json`).
+Railway builds `main` with `pnpm build` and runs `node server/entry.mjs` (see `.railway/railway.ts`). Deploys wait for CI to pass (`checkSuites: true`), and Railway variables are managed in the dashboard, not in code.
 `server/entry.mjs` adds the security headers, including the CSP, to every response.
 Environment variables are listed in `.env.example`.

@@ -76,7 +76,7 @@ mehaxan.com/
 │  └─ content.config.ts
 ├─ server/entry.mjs     # Node entry: security headers + Astro handler
 ├─ docs/                # mockup.html, mockups/ (screenshots + rendered markup)
-├─ railway.json
+├─ .railway/railway.ts  # Railway infrastructure as code (service, build, start, healthcheck)
 ├─ public/              # favicon, robots.txt, og-default.png
 └─ .github/workflows/ci.yml
 ```
