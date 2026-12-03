@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "launch:check": "node scripts/launch-check.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
