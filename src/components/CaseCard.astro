@@ -1,0 +1,136 @@
+---
+/**
+ * Product card: image, status tag, title, summary, link.
+ * `horizontal` (Home, image left of text) or `vertical` (Work grid).
+ * Links to the case study when there is one, otherwise to `link`, otherwise not at all.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Placeholder from './Placeholder.astro';
+import { statusLabel, workLink } from '../lib/content';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  layout?: 'horizontal' | 'vertical';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { entry, layout = 'vertical', headingLevel: Heading = 'h3' } = Astro.props;
+const { data } = entry;
+const link = workLink(entry);
+const Tag = link ? 'a' : 'div';
+const status =
+  layout === 'horizontal' && data.statusNote
+    ? `${statusLabel[data.status]} · ${data.statusNote}`
+    : statusLabel[data.status];
+---
+
+<Tag class:list={['card', layout]} href={link?.href}>
+  <div class="media">
+    {data.cover ? (
+      <Image
+        src={data.cover}
+        alt={data.coverAlt ?? ''}
+        widths={[400, 760, 1080]}
+        sizes="(max-width: 840px) 100vw, 540px"
+      />
+    ) : (
+      <Placeholder label={`Screenshot: ${data.title}`} />
+    )}
+  </div>
+  <div class="body">
+    <p class:list={['tag', { 'tag-accent': data.status === 'live' }]}>{status}</p>
+    <Heading class="title">{data.title}</Heading>
+    <p class="summary">
+      {layout === 'horizontal' ? (data.homeSummary ?? data.summary) : data.summary}
+    </p>
+    {link && layout === 'horizontal' && <span class="more">{link.label}</span>}
+  </div>
+</Tag>
+
+<style>
+  .card {
+    display: flex;
+    text-decoration: none;
+  }
+
+  .vertical {
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .horizontal {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .media {
+    overflow: hidden;
+    border-radius: var(--radius-media);
+  }
+
+  .media :global(img),
+  .media :global(.placeholder) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vertical .media {
+    height: 220px;
+  }
+
+  .horizontal .media {
+    flex: 1 1 380px;
+    height: 260px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .horizontal .body {
+    flex: 1 1 380px;
+    gap: 12px;
+  }
+
+  .title {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+
+  .horizontal .title {
+    font-size: 30px;
+  }
+
+  .summary {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .horizontal .summary {
+    line-height: 1.7;
+    margin-bottom: 4px;
+  }
+
+  .more {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  a.card:hover .title,
+  a.card:hover .more {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

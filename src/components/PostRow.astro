@@ -1,0 +1,72 @@
+---
+/** Post in a list: optional category, title, date, divider. */
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabel, formatDate } from '../lib/content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  showCategory?: boolean;
+}
+
+const { post, showCategory = false } = Astro.props;
+const { data } = post;
+---
+
+<a class:list={['row', { categorised: showCategory }]} href={`/writing/${post.id}`}>
+  {showCategory && <span class="tag">{categoryLabel[data.category]}</span>}
+  <span class="title">{data.title}</span>
+  <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+</a>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block: 24px;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+
+  .row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .categorised {
+    justify-content: flex-start;
+    gap: 8px 32px;
+    padding-block: 28px;
+  }
+
+  .tag {
+    flex: 0 0 140px;
+    padding-top: 6px;
+  }
+
+  .title {
+    flex: 1 1 480px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .categorised .title {
+    flex-basis: 520px;
+    letter-spacing: -0.02em;
+  }
+
+  time {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .categorised time {
+    padding-top: 6px;
+  }
+
+  .row:hover .title {
+    color: var(--accent);
+  }
+</style>

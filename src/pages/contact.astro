@@ -1,0 +1,334 @@
+---
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import FAQ from '../components/FAQ.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Steps from '../components/Steps.astro';
+import { site } from '../config/site';
+import { BUDGETS, STAGES, LIMITS } from '../lib/contact';
+
+/** Cloudflare's always-pass test key, used until a real key is set in Railway. */
+const turnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
+const calUrl = `https://cal.com/${site.calLink}`;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Book a 20-minute call or send a few lines about what you're building. Replies within one working day."
+>
+  <script
+    is:inline
+    slot="head"
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+  ></script>
+
+  <PageIntro
+    eyebrow="Contact"
+    title="Tell me what you're building."
+    lead="Book a call directly, or send a few lines and I'll reply within one working day."
+  />
+
+  <section class="container columns">
+    <div class="panel booking">
+      <h2>Book a 20-minute call</h2>
+      <p class="sub">Free, no pitch. You leave with a clear next step.</p>
+      <div id="cal-inline" class="cal" data-cal-link={site.calLink}>
+        <p class="cal-fallback">
+          <span data-cal-status>Loading the booking calendar…</span>
+          <ExternalLink href={calUrl}>Book on Cal.com</ExternalLink>
+        </p>
+      </div>
+      <p class="note">{site.timezoneNote}</p>
+    </div>
+
+    <form
+      class="panel message"
+      action="/api/contact"
+      method="post"
+      novalidate
+      data-contact-form
+      aria-labelledby="message-heading"
+    >
+      <h2 id="message-heading">Or send a message</h2>
+      <div class="pair">
+        <label class="field">
+          Your name
+          <input
+            type="text"
+            name="name"
+            autocomplete="name"
+            required
+            maxlength={LIMITS.name.max}
+            aria-describedby="name-error"
+          />
+          <span class="field-error" id="name-error"></span>
+        </label>
+        <label class="field">
+          Email
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+            aria-describedby="email-error"
+          />
+          <span class="field-error" id="email-error"></span>
+        </label>
+      </div>
+      <label class="field">
+        What are you building?
+        <textarea
+          name="message"
+          rows="5"
+          required
+          minlength={LIMITS.message.min}
+          maxlength={LIMITS.message.max}
+          placeholder="A few lines is enough: the idea, who it's for, and where you are now."
+          aria-describedby="message-error"
+        ></textarea>
+        <span class="field-error" id="message-error"></span>
+      </label>
+      <div class="pair">
+        <label class="field">
+          Stage
+          <select name="stage">
+            {STAGES.map((stage) => (
+              <option>{stage}</option>
+            ))}
+          </select>
+        </label>
+        <label class="field">
+          Budget
+          <select name="budget">
+            {BUDGETS.map((budget) => (
+              <option>{budget}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label>
+          Company (leave empty)
+          <input type="text" name="company" tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+      <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light"></div>
+      <p class="form-status" role="alert" data-form-status></p>
+      <button class="btn" type="submit">
+        Send message
+      </button>
+      <p class="note">
+        Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </form>
+
+    <div class="panel success" data-form-success hidden tabindex="-1">
+      <h2>Thanks, your message is on its way.</h2>
+      <p class="sub">I'll reply within one working day. If it's urgent, book a call on the left.</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <h2 class="h2-sm">What happens next</h2>
+    <Steps
+      minWidth={240}
+      steps={[
+        {
+          title: 'I read your note',
+          text: 'And reply within one working day, with questions if I have them.',
+        },
+        {
+          title: 'We talk for 20 minutes',
+          text: 'About your users, your goal, and whether AI really helps.',
+        },
+        {
+          title: 'You get a one-page scope',
+          text: "What we'd build first, the timeline and the price. No obligation.",
+        },
+      ]}
+    />
+  </section>
+
+  <section class="faq-section">
+    <h2 class="h2-sm faq-title">Common questions</h2>
+    <FAQ
+      items={[
+        {
+          question: 'Do you work with non-technical founders?',
+          answer: 'Yes, most of the time. I explain every decision in plain language.',
+        },
+        {
+          question: 'How much does an MVP cost?',
+          answer: 'TODO: Your starting price and what it includes.',
+        },
+        {
+          question: "What if AI isn't right for my idea?",
+          answer: "Then I'll tell you on the call, and suggest what would work better.",
+        },
+      ]}
+    />
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/cal-embed';
+  import '../scripts/contact-form';
+</script>
+
+<style>
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .panel {
+    border-radius: var(--radius-panel);
+    padding: 36px;
+  }
+
+  .booking {
+    flex: 1 1 380px;
+    background: var(--surface);
+  }
+
+  .message,
+  .success {
+    flex: 1 1 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: 1px solid var(--border);
+  }
+
+  h2 {
+    letter-spacing: -0.02em;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .booking h2 {
+    margin-bottom: 8px;
+  }
+
+  .sub {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .booking .sub {
+    margin-bottom: 24px;
+  }
+
+  .cal {
+    min-height: 360px;
+    overflow: hidden;
+    border: 1px dashed var(--input-border);
+    border-radius: var(--radius-media);
+    background: #fff;
+  }
+
+  .cal.ready {
+    border-style: solid;
+    border-color: transparent;
+  }
+
+  .cal-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 360px;
+    padding: 16px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--text-2);
+  }
+
+  .cal-fallback a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .cal.ready .cal-fallback {
+    display: none;
+  }
+
+  .note {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .booking .note {
+    margin-top: 20px;
+  }
+
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .pair .field {
+    flex: 1 1 180px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-status {
+    font-weight: 500;
+    color: #a3261b;
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .message .btn {
+    align-self: flex-start;
+  }
+
+  .section {
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .h2-sm {
+    margin-bottom: 32px;
+    font-size: clamp(28px, 3.5vw, 36px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .faq-section {
+    width: 100%;
+    max-width: calc(720px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 0 var(--gutter) calc(96px * var(--space));
+  }
+
+  .faq-title {
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .panel {
+      padding: 28px 20px;
+    }
+  }
+</style>

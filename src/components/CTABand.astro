@@ -1,0 +1,83 @@
+---
+/**
+ * Surface-coloured call-to-action band.
+ * `inline`: heading and button side by side (Work, About).
+ * `stacked`: large heading, text, button and email link (Home).
+ */
+import { site } from '../config/site';
+
+interface Props {
+  heading: string;
+  text?: string;
+  variant?: 'inline' | 'stacked';
+  showEmail?: boolean;
+}
+
+const { heading, text, variant = 'inline', showEmail = false } = Astro.props;
+---
+
+<section class="band">
+  <div class:list={['container', 'inner', variant]}>
+    <h2>{heading}</h2>
+    {text && <p class="lead">{text}</p>}
+    <div class="actions">
+      <a class="btn" href="/contact">
+        Book a 20-minute call
+      </a>
+      {showEmail && (
+        <a class="text-link" href={`mailto:${site.email}`}>
+          {site.email}
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    background: var(--surface);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding-block: calc(72px * var(--space));
+  }
+
+  h2 {
+    max-width: 620px;
+    font-size: clamp(28px, 3.5vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: calc(96px * var(--space));
+  }
+
+  .stacked h2 {
+    max-width: 760px;
+    font-size: clamp(36px, 5vw, 56px);
+  }
+
+  .stacked .lead {
+    max-width: 560px;
+    font-size: 18px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .stacked .actions {
+    margin-top: 8px;
+  }
+</style>

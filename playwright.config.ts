@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: {
     command: 'node server/entry.mjs',
     url: `http://localhost:${PORT}`,
-    env: { PORT: String(PORT) },
+    env: { PORT: String(PORT), CONTACT_DRY_RUN: 'true' },
     reuseExistingServer: !process.env.CI,
   },
 });

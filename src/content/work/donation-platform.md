@@ -1,0 +1,11 @@
+---
+title: Non-profit donation platform
+type: product
+status: launching-soon
+summary: Online giving that volunteers can run without a developer.
+homeSummary: Online giving for a non-profit, built so volunteers can run it without a developer.
+period: '2026'
+stack: [Payments]
+featured: true
+order: 3
+---

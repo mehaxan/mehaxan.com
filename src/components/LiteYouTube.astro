@@ -1,0 +1,113 @@
+---
+/**
+ * YouTube player that loads nothing from YouTube until clicked (SRS FR-5).
+ * Without JS it's a plain link to the video. With JS, a click swaps in a
+ * youtube-nocookie.com iframe. Videos without a real ID render a placeholder.
+ */
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  radius?: 'media' | 'panel';
+}
+
+const { id, title, radius = 'panel' } = Astro.props;
+const hasVideo = id !== 'TODO';
+---
+
+{hasVideo ? (
+  <a
+    class:list={['lite-yt', `radius-${radius}`]}
+    href={`https://www.youtube.com/watch?v=${id}`}
+    data-youtube-id={id}
+    data-title={title}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <img
+      src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+      alt=""
+      width="480"
+      height="360"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="play" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z" fill="#FFFFFF" />
+      </svg>
+    </span>
+    <span class="visually-hidden">Play video: {title}</span>
+  </a>
+) : (
+  <Placeholder label={`Video: ${title}`} aspect="16 / 9" radius={radius}>
+    <span class="play" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z" fill="#FFFFFF" />
+      </svg>
+    </span>
+  </Placeholder>
+)}
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-youtube-id]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtubeId}?autoplay=1&rel=0`;
+      iframe.title = link.dataset.title ?? 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = link.className;
+      link.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style is:global>
+  .lite-yt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--placeholder);
+    border: 0;
+  }
+
+  .lite-yt.radius-media {
+    border-radius: var(--radius-media);
+  }
+
+  .lite-yt.radius-panel {
+    border-radius: var(--radius-panel);
+  }
+
+  .lite-yt img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lite-yt .play,
+  .placeholder .play {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .lite-yt:hover .play {
+    background: #163a2b;
+  }
+</style>

@@ -157,7 +157,7 @@ Ten routes, all statically generated at build time; detail pages come from conte
 | `/rss.xml` | `src/pages/rss.xml.ts` | `posts` | — |
 | `/404` | `src/pages/404.astro` | Static | — (same header/footer, a short message and links to Home and Contact) |
 
-Navigation order: Work · Writing · Videos · About · Book a call. "Book a call" and every primary CTA link to `/contact`. A `SHOW_VIDEOS` flag in `site.ts` hides the Videos nav item until at least 6 videos exist. While it is false, the `/videos` route is not built at all (so placeholder entries are never published).
+Navigation order: Work · Writing · Videos · About · Book a call. "Book a call" and every primary CTA link to `/contact`. A `SHOW_VIDEOS` flag in `site.ts` hides the Videos nav item until at least 6 videos exist. While it is false, the `/videos` route is not built at all (so placeholder entries are never published). The flag is `VIDEOS_READY`; building with `PREVIEW_ALL=1` turns it on and includes drafts, for CI and local review only.
 
 ## 5. Page requirements
 
@@ -232,40 +232,54 @@ Three collections, validated with Zod at build time; a missing required field mu
 // src/content.config.ts
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { z } from 'astro/zod'; // `z` from 'astro:content' is deprecated in Astro 7
+import { z } from 'astro/zod';
 
 const work = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/work' }),
-  schema: ({ image }) => z.object({
-    title: z.string(),
-    type: z.enum(['product', 'client']),
-    status: z.enum(['live', 'in-progress', 'launching-soon', 'completed']),
-    headline: z.string().optional(),     // case-study H1
-    summary: z.string(),                 // 1-2 sentences for cards
-    period: z.string(),                  // e.g. "2023 – now"
-    role: z.string().optional(),
-    timeline: z.string().optional(),
-    stack: z.array(z.string()),
-    results: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
-    cover: image().optional(),           // omitted for client work
-    featured: z.boolean().default(false),
-    hasCaseStudy: z.boolean().default(false),
-    order: z.number().default(0),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      type: z.enum(['product', 'client']),
+      status: z.enum(['live', 'in-progress', 'launching-soon', 'completed']),
+      /** Extra words after the status on the Home card, e.g. "built in public". */
+      statusNote: z.string().optional(),
+      headline: z.string().optional(), // case-study H1
+      summary: z.string(), // 1-2 sentences for cards
+      /** Longer card text for the Home page; falls back to `summary`. */
+      homeSummary: z.string().optional(),
+      /** Case-study subline under the H1; falls back to `summary`. */
+      lede: z.string().optional(),
+      period: z.string(), // e.g. "2023 – now"
+      role: z.string().optional(),
+      timeline: z.string().optional(),
+      stack: z.array(z.string()),
+      /** One line for the "Result" fact in the case study's At a glance strip. */
+      outcome: z.string().optional(),
+      results: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      cover: image().optional(), // omitted for client work
+      coverAlt: z.string().optional(),
+      /** Card link when there is no case study, e.g. to the build-in-public posts. */
+      link: z.object({ href: z.string(), label: z.string() }).optional(),
+      featured: z.boolean().default(false),
+      hasCaseStudy: z.boolean().default(false),
+      order: z.number().default(0),
+    }),
 });
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
-  schema: ({ image }) => z.object({
-    title: z.string(),
-    description: z.string(),             // excerpt + meta description
-    category: z.enum(['build-log', 'ai-for-founders', 'case-study', 'notes']),
-    date: z.coerce.date(),
-    updated: z.coerce.date().optional(),
-    cover: image().optional(),
-    featured: z.boolean().default(false),
-    draft: z.boolean().default(false),   // drafts never build in production
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(), // excerpt + meta description
+      category: z.enum(['build-log', 'ai-for-founders', 'case-study', 'notes']),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      featured: z.boolean().default(false),
+      draft: z.boolean().default(false), // drafts never build in production
+    }),
 });
 
 const videos = defineCollection({
@@ -277,7 +291,7 @@ const videos = defineCollection({
     episode: z.number().optional(),
     description: z.string(),
     date: z.coerce.date(),
-    relatedPost: z.string().optional(),  // slug in posts
+    relatedPost: z.string().optional(), // slug in posts
     draft: z.boolean().default(false),
   }),
 });
@@ -301,7 +315,7 @@ export const collections = { work, posts, videos };
 | ID | Requirement |
 | --- | --- |
 | FR-1 | Contact form POSTs JSON to `/api/contact`; the endpoint validates fields (name 1–100 chars, valid email, message 10–5,000 chars), checks a hidden honeypot field and a Cloudflare Turnstile token, then sends an email to `site.email` via Resend. |
-| FR-2 | The form shows inline field errors, a loading state on the button, and a success message without a page reload. It still submits as a normal HTML form if JavaScript is off. |
+| FR-2 | The form shows inline field errors, a loading state on the button, and a success message without a page reload. It still submits as a normal HTML form if JavaScript is off, landing on `/contact/sent` or `/contact/error`. Turnstile needs JavaScript, so no-JS submissions reach the error page, which offers the email address. |
 | FR-3 | Cal.com inline embed on `/contact` with the event "20-minute intro call"; its script loads only on that page. If it fails, show a plain "Book on Cal.com" link. |
 | FR-4 | Newsletter form on `/writing` posts the email to the newsletter provider URL in `site.ts` and shows a confirmation message. |
 | FR-5 | YouTube videos use a lite embed: thumbnail + play button, loading the iframe on click, with `youtube-nocookie.com`. |

@@ -1,0 +1,55 @@
+---
+/** Inner-page intro: eyebrow, H1, optional lead paragraph. Extra content (e.g. a button) goes in the `aside` slot. */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+
+const { eyebrow, title, lead } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class:list={['container', 'intro', { split: hasAside }]}>
+  <div class="text">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+  </div>
+  <slot name="aside" />
+</section>
+
+<style>
+  .intro {
+    padding-top: calc(80px * var(--space));
+    padding-bottom: calc(56px * var(--space));
+  }
+
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+
+  .split .text {
+    flex: 1 1 560px;
+  }
+
+  .eyebrow {
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    max-width: 820px;
+    font-size: clamp(40px, 5.5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    margin-top: 28px;
+    max-width: 640px;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+/** 16:9 thumbnail with play icon, optional episode label, title. Opens the video on YouTube. */
+import type { CollectionEntry } from 'astro:content';
+import ExternalLink from './ExternalLink.astro';
+import Placeholder from './Placeholder.astro';
+import { site } from '../config/site';
+
+interface Props {
+  video: CollectionEntry<'videos'>;
+}
+
+const { data } = Astro.props.video;
+const hasVideo = data.youtubeId !== 'TODO';
+const href = hasVideo ? `https://www.youtube.com/watch?v=${data.youtubeId}` : site.youtubeChannel;
+---
+
+<ExternalLink class="card" href={href}>
+  <div class="thumb">
+    {hasVideo ? (
+      <img
+        src={`https://i.ytimg.com/vi/${data.youtubeId}/hqdefault.jpg`}
+        alt=""
+        width="480"
+        height="360"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <Placeholder label={`Video thumbnail: ${data.title}`} aspect="16 / 9" />
+    )}
+    <svg class="icon" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#1F2421" opacity="0.75"></circle>
+      <path d="M10 8v8l6-4z" fill="#FFFFFF"></path>
+    </svg>
+  </div>
+  {data.episode && <div class="episode">Episode {data.episode}</div>}
+  <h3 class:list={{ spaced: !data.episode }}>{data.title}</h3>
+  <span class="visually-hidden">(opens YouTube in a new tab)</span>
+</ExternalLink>
+
+<style>
+  .card {
+    flex: 1 1 300px;
+    text-decoration: none;
+  }
+
+  .thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    background: var(--placeholder);
+  }
+
+  .thumb img,
+  .thumb :global(.placeholder) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .icon {
+    position: relative;
+  }
+
+  .episode {
+    margin: 14px 0 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  h3 {
+    letter-spacing: -0.01em;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .spaced {
+    margin-top: 14px;
+  }
+
+  .card:hover h3 {
+    color: var(--accent);
+  }
+</style>

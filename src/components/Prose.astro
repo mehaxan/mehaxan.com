@@ -1,0 +1,125 @@
+---
+/** 720px reading column with styles for rendered Markdown/MDX (SRS §5.5). */
+interface Props {
+  size?: 'article' | 'case';
+}
+
+const { size = 'article' } = Astro.props;
+---
+
+<div class:list={['prose', size]}>
+  <slot />
+</div>
+
+<style>
+  .prose {
+    font-size: 19px;
+    line-height: 1.8;
+  }
+
+  .case {
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--text-2);
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 24px;
+  }
+
+  .prose :global(h2) {
+    margin: 40px 0 16px;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text);
+  }
+
+  .case :global(h2) {
+    margin-top: 48px;
+    font-size: 30px;
+  }
+
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prose :global(h3) {
+    margin: 32px 0 12px;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 22px;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 4px;
+  }
+
+  .prose :global(a) {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(blockquote) {
+    margin: 0 0 40px;
+    padding: 4px 0 4px 24px;
+    border-left: 3px solid var(--accent);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .prose :global(blockquote p) {
+    margin: 0;
+  }
+
+  .prose :global(code) {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 0.85em;
+  }
+
+  .prose :global(pre) {
+    margin: 0 0 24px;
+    padding: 20px;
+    overflow-x: auto;
+    border-radius: var(--radius-media);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .prose :global(pre code) {
+    padding: 0;
+    background: none;
+  }
+
+  .prose :global(img) {
+    border-radius: var(--radius-media);
+  }
+
+  .prose :global(figure) {
+    margin: 32px 0;
+  }
+
+  .prose :global(figcaption) {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .prose :global(hr) {
+    margin: 48px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import PostRow from '../../components/PostRow.astro';
+import { categoryLabel, formatDate, getPosts, readingTime } from '../../lib/content';
+
+const posts = await getPosts();
+// Featured post on top: the one marked featured, else the newest (SRS §5.4).
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured);
+---
+
+<BaseLayout
+  title="Writing"
+  description="Notes from building AI products in public: what I built, what broke, and what founders should know before adding AI."
+>
+  <PageIntro
+    eyebrow="Writing"
+    title="Notes from building AI products in public."
+    lead="A new post every week: what I built, what broke, and what founders should know before adding AI."
+  />
+
+  {featured ? (
+    <section class="container section">
+      <a class="featured" href={`/writing/${featured.id}`}>
+        <div class="featured-text">
+          <p class="tag tag-accent">Latest · {categoryLabel[featured.data.category]}</p>
+          <h2>{featured.data.title}</h2>
+          <p class="excerpt">{featured.data.description}</p>
+        </div>
+        <div class="meta">
+          <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>{' '}
+          · {readingTime(featured.body)} min read
+        </div>
+      </a>
+    </section>
+  ) : (
+    <section class="container section">
+      <p class="empty">
+        The first posts are on the way. Subscribe below to get them as they're published.
+      </p>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="container section" aria-label="All posts">
+      <div class="rows">
+        {rest.map((post) => (
+          <PostRow post={post} showCategory />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container newsletter">
+    <NewsletterForm />
+  </section>
+</BaseLayout>
+
+<style>
+  .section {
+    padding-bottom: calc(64px * var(--space));
+  }
+
+  .featured {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+    padding: 40px;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .featured-text {
+    flex: 1 1 460px;
+  }
+
+  .tag {
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    margin-bottom: 16px;
+    font-size: clamp(28px, 3.5vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .featured:hover h2 {
+    color: var(--accent);
+  }
+
+  .excerpt {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+
+  .meta {
+    flex: 0 1 220px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .empty {
+    max-width: 640px;
+    padding: 32px 0;
+    border-block: 1px solid var(--border);
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .newsletter {
+    padding-bottom: calc(96px * var(--space));
+  }
+
+  @media (max-width: 640px) {
+    .featured {
+      padding: 28px 24px;
+    }
+  }
+</style>

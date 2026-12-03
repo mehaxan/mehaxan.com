@@ -1,0 +1,223 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Prose from '../../components/Prose.astro';
+import { site } from '../../config/site';
+import { categoryLabel, formatDate, getPosts, readingTime } from '../../lib/content';
+import { blogPostingJsonLd } from '../../lib/seo';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => {
+    // "Keep reading": same category first, then newest (SRS §5.5).
+    const others = posts.filter((p) => p.id !== post.id);
+    const related = [
+      ...others.filter((p) => p.data.category === post.data.category),
+      ...others.filter((p) => p.data.category !== post.data.category),
+    ].slice(0, 2);
+    return { params: { slug: post.id }, props: { post, related } };
+  });
+}) satisfies GetStaticPaths;
+
+const { post, related } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const minutes = readingTime(post.body);
+const image = `/og/posts/${post.id}.png`;
+const url = new URL(`/writing/${post.id}`, Astro.site).href;
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  image={image}
+  type="article"
+  publishedTime={data.date}
+  jsonLd={blogPostingJsonLd({
+    title: data.title,
+    description: data.description,
+    url,
+    image: new URL(image, Astro.site).href,
+    date: data.date,
+    updated: data.updated,
+  })}
+>
+  <article class="article">
+    <a class="back-link" href="/writing">
+      ← All writing
+    </a>
+    <p class="tag tag-accent">{categoryLabel[data.category]}</p>
+    <h1>{data.title}</h1>
+    <div class="byline">
+      <div class="avatar" aria-hidden="true">
+        {site.initials}
+      </div>
+      <div>
+        <div class="author">{site.name}</div>
+        <div class="meta">
+          <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time> · {minutes} min
+          read
+        </div>
+      </div>
+    </div>
+
+    {data.cover && (
+      <Image
+        class="cover"
+        src={data.cover}
+        alt={data.coverAlt ?? ''}
+        widths={[720, 1440]}
+        sizes="(max-width: 784px) 100vw, 720px"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
+
+    <Prose>
+      <Content />
+    </Prose>
+
+    <aside class="cta" aria-label="Book a call">
+      <p>Not sure how your product scores? I'll go through this with you on a free call.</p>
+      <a class="btn" href="/contact">
+        Book a 20-minute call
+      </a>
+    </aside>
+  </article>
+
+  {related.length > 0 && (
+    <section class="container more" aria-labelledby="keep-reading">
+      <h2 id="keep-reading">Keep reading</h2>
+      <div class="related">
+        {related.map((p) => (
+          <a href={`/writing/${p.id}`}>
+            <div class="tag">{categoryLabel[p.data.category]}</div>
+            <div class="related-title">{p.data.title}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .article {
+    width: 100%;
+    max-width: calc(720px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: calc(64px * var(--space)) var(--gutter) calc(72px * var(--space));
+  }
+
+  .tag {
+    margin: 32px 0 16px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 32px 0 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--placeholder);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .author {
+    font-weight: 600;
+  }
+
+  .meta {
+    color: var(--muted);
+  }
+
+  .article :global(.cover) {
+    width: 100%;
+    margin-bottom: 48px;
+    border-radius: var(--radius-media);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 48px;
+    padding: 32px;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .cta p {
+    flex: 1 1 340px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .more {
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .more h2 {
+    margin-bottom: 24px;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .related a {
+    flex: 1 1 320px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+
+  .related .tag {
+    margin: 0;
+  }
+
+  .related-title {
+    margin-top: 10px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .related a:hover .related-title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .cta {
+      padding: 24px;
+    }
+  }
+</style>

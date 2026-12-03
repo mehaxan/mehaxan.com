@@ -1,33 +1,229 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CaseCard from '../components/CaseCard.astro';
+import CTABand from '../components/CTABand.astro';
+import Placeholder from '../components/Placeholder.astro';
+import PostRow from '../components/PostRow.astro';
+import RuleList from '../components/RuleList.astro';
+import Stat from '../components/Stat.astro';
+import Steps from '../components/Steps.astro';
+import { getPosts, getWork } from '../lib/content';
+import { personJsonLd } from '../lib/seo';
+
+const featured = (await getWork('product')).filter((w) => w.data.featured).slice(0, 3);
+const latestPosts = (await getPosts()).slice(0, 3);
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={personJsonLd()}>
   <section class="container hero">
     <p class="eyebrow">AI Product Engineer · Dhaka</p>
     <h1>
       I help founders turn ideas into AI products <em>that actually ship.</em>
     </h1>
+    <p class="lead">
+      Clear scope, honest estimates, and working software every week. Six years of building
+      production systems for clients in Norway, the US and Bangladesh.
+    </p>
+    <div class="actions">
+      <a class="btn" href="/contact">
+        Book a 20-minute call
+      </a>
+      <a class="text-link" href="/work">
+        See selected work
+      </a>
+    </div>
   </section>
+
+  <section class="proof" aria-label="Proof">
+    <div class="container stats">
+      <Stat value="6+ years" label="shipping production software" />
+      <Stat value="2,000+" label="members on a platform I built" />
+      <Stat value="৳10 lakh+" label="in payments processed through it" />
+    </div>
+  </section>
+
+  <section class="container section first">
+    <h2 class="h2">What I do</h2>
+    <RuleList
+      items={[
+        {
+          title: 'AI MVPs for founders',
+          text: 'From a rough idea to a working product in front of real users, scoped to what matters first.',
+        },
+        {
+          title: 'AI inside existing products',
+          text: "Assistants, search over your own data, and agents. I'll also tell you when AI isn't worth it.",
+        },
+        {
+          title: 'Complex, data-heavy builds',
+          text: 'Payments, dashboards and 3D visualisation: the parts most teams find hardest to ship.',
+        },
+      ]}
+    />
+  </section>
+
+  {featured.length > 0 && (
+    <section class="container section" id="work">
+      <h2 class="h2">Selected work</h2>
+      <div class="cases">
+        {featured.map((entry) => (
+          <CaseCard entry={entry} layout="horizontal" />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container section spaced">
+    <h2 class="h2">How we'd work together</h2>
+    <Steps
+      steps={[
+        { title: 'A short call', text: 'We see whether AI, and I, are the right fit.' },
+        { title: 'A one-page scope', text: 'What we build, what we skip, price and timeline.' },
+        { title: 'Weekly demos', text: 'Working software every week, not status reports.' },
+        { title: 'Launch and handover', text: 'A live product, clean code and clear docs.' },
+      ]}
+    />
+  </section>
+
+  {latestPosts.length > 0 && (
+    <section class="container section">
+      <h2 class="h2 tight">Writing</h2>
+      <div class="posts">
+        {latestPosts.map((post) => (
+          <PostRow post={post} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container about">
+    <Placeholder label="Headshot" class="headshot" />
+    <div class="about-text">
+      <h2 class="h2">About</h2>
+      <p>
+        I'm a senior software engineer based in Dhaka. For six years I've built production software
+        for global clients, from 3D visualisation of wellbore data in oil and gas to payment
+        platforms used by thousands.
+      </p>
+      <p>
+        Today I help founders build AI products carefully: small scope first, honest trade-offs, and
+        nothing shipped I wouldn't use myself.
+      </p>
+      <a class="text-link" href="/about">
+        More about me
+      </a>
+    </div>
+  </section>
+
+  <CTABand
+    variant="stacked"
+    heading="Have an idea? Let's talk it through."
+    text="A 20-minute call. You'll leave with a clear next step, whether or not we work together."
+    showEmail
+  />
 </BaseLayout>
 
 <style>
   .hero {
-    padding-block: 96px 112px;
+    padding-top: calc(96px * var(--space));
+    padding-bottom: calc(112px * var(--space));
   }
 
-  .eyebrow {
+  .hero .eyebrow {
     margin-bottom: 28px;
   }
 
   h1 {
+    max-width: 860px;
     font-size: clamp(42px, 6vw, 72px);
     line-height: 1.05;
     letter-spacing: -0.03em;
-    max-width: 860px;
   }
 
   em {
     color: var(--accent);
+  }
+
+  .hero .lead {
+    max-width: 620px;
+    margin-top: 32px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+    margin-top: 44px;
+  }
+
+  .proof {
+    border-block: 1px solid var(--border);
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding-block: 40px;
+  }
+
+  .section {
+    padding-block: calc(56px * var(--space));
+  }
+
+  .first {
+    padding-top: calc(112px * var(--space));
+  }
+
+  .spaced {
+    padding-top: calc(96px * var(--space));
+  }
+
+  .section .h2 {
+    margin-bottom: 48px;
+  }
+
+  .section .tight {
+    margin-bottom: 32px;
+  }
+
+  .cases {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .posts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+    padding-block: calc(96px * var(--space));
+  }
+
+  .about :global(.headshot) {
+    flex: 0 1 320px;
+    height: 380px;
+  }
+
+  .about-text {
+    flex: 1 1 440px;
+  }
+
+  .about-text .h2 {
+    margin-bottom: 24px;
+  }
+
+  .about-text p {
+    margin-bottom: 16px;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--text-2);
   }
 </style>

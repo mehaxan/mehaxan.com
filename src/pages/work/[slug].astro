@@ -1,0 +1,206 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImagePair from '../../components/ImagePair.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import Prose from '../../components/Prose.astro';
+import ResultsStrip from '../../components/ResultsStrip.astro';
+import { getWork, statusLabel, workLink } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const products = await getWork('product');
+  const studies = (await getWork()).filter((w) => w.data.hasCaseStudy);
+  return studies.map((entry) => {
+    // "Next project" is the next product after this one, wrapping around.
+    const index = products.findIndex((p) => p.id === entry.id);
+    const next = products.length > 1 ? products[(index + 1) % products.length] : undefined;
+    return { params: { slug: entry.id }, props: { entry, next } };
+  });
+}) satisfies GetStaticPaths;
+
+const { entry, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const nextHref = next ? (workLink(next)?.href ?? '/work') : '/work';
+
+const facts = [
+  { label: 'My role', value: data.role },
+  { label: 'Timeline', value: data.timeline },
+  { label: 'Stack', value: data.stack.join(', ') },
+  { label: 'Result', value: data.outcome },
+].filter((fact) => fact.value);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  image={`/og/work/${entry.id}.png`}
+  type="article"
+>
+  <article>
+    <header class="container head">
+      <a class="back-link" href="/work">
+        ← All work
+      </a>
+      <p class="tag tag-accent">Case study · {statusLabel[data.status]}</p>
+      <h1>{data.headline ?? data.title}</h1>
+      <p class="lead">{data.lede ?? data.summary}</p>
+    </header>
+
+    <div class="container hero">
+      {data.cover ? (
+        <Image
+          src={data.cover}
+          alt={data.coverAlt ?? ''}
+          widths={[640, 1080, 2160]}
+          sizes="(max-width: 1144px) 100vw, 1080px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      ) : (
+        <Placeholder label={`Hero screenshot: ${data.title}`} radius="panel" />
+      )}
+    </div>
+
+    {facts.length > 0 && (
+      <section class="container" aria-label="At a glance">
+        <dl class="glance">
+          {facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    <div class="body">
+      <div class="column">
+        <Prose size="case">
+          <Content components={{ ImagePair, Results: ResultsStrip }} />
+        </Prose>
+      </div>
+    </div>
+  </article>
+
+  <section class="band">
+    <div class="container band-inner">
+      {next && (
+        <a class="next" href={nextHref}>
+          <span class="next-label">Next project</span>
+          <span class="next-title">{next.data.title} →</span>
+        </a>
+      )}
+      <a class="btn" href="/contact">
+        Book a 20-minute call
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .head {
+    padding-top: calc(64px * var(--space));
+    padding-bottom: calc(48px * var(--space));
+  }
+
+  .tag {
+    margin: 32px 0 16px;
+  }
+
+  h1 {
+    max-width: 860px;
+    font-size: clamp(40px, 5.5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    max-width: 680px;
+    margin-top: 28px;
+  }
+
+  .hero {
+    padding-bottom: calc(56px * var(--space));
+  }
+
+  .hero :global(img),
+  .hero :global(.placeholder) {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-panel);
+    object-fit: cover;
+  }
+
+  .glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin: 0 0 calc(72px * var(--space));
+    padding-block: 32px;
+    border-block: 1px solid var(--border);
+  }
+
+  .glance div {
+    flex: 1 1 180px;
+  }
+
+  dt {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 8px 0 0;
+    font-size: 17px;
+  }
+
+  .body {
+    container-type: inline-size;
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .column {
+    max-width: calc(720px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .band {
+    background: var(--surface);
+  }
+
+  .band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding-block: calc(72px * var(--space));
+  }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .next-label {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .next-title {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+</style>

@@ -4,6 +4,7 @@
  */
 export const site = {
   name: 'Mehedi Hasan',
+  initials: 'MH',
   handle: 'mehaxan',
   role: 'AI Product Engineer',
   location: 'Dhaka',
@@ -13,6 +14,8 @@ export const site = {
   email: 'TODO@mehaxan.com',
   /** Cal.com event path, without the domain. */
   calLink: 'mehaxan/intro',
+  calEventName: '20-minute intro call',
+  timezoneNote: "Dhaka, GMT+6. My afternoon is Europe's morning.",
   /** Buttondown embed-subscribe endpoint. Swap this to change provider. */
   newsletterUrl: 'https://buttondown.com/api/emails/embed-subscribe/mehaxan',
   youtubeChannel: 'https://youtube.com/@mehaxan',
@@ -24,12 +27,19 @@ export const site = {
   ],
 } as const;
 
-/** Show the Videos nav item and build /videos. Turn on once 6+ videos exist. */
-export const SHOW_VIDEOS = false;
+/**
+ * Build with PREVIEW_ALL=1 to include drafts, future-dated posts and the Videos page.
+ * Used by CI so every template is tested; never set it on Railway.
+ */
+export const PREVIEW_ALL = process.env.PREVIEW_ALL === '1';
+
+/** Flip to true once 6+ videos exist: shows the Videos nav item and builds /videos. */
+const VIDEOS_READY = false as boolean;
+export const SHOW_VIDEOS = VIDEOS_READY || PREVIEW_ALL;
 
 export const nav = [
   { label: 'Work', href: '/work' },
   { label: 'Writing', href: '/writing' },
   ...(SHOW_VIDEOS ? [{ label: 'Videos', href: '/videos' }] : []),
   { label: 'About', href: '/about' },
-] as const;
+];

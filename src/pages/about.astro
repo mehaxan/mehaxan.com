@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTABand from '../components/CTABand.astro';
+import Placeholder from '../components/Placeholder.astro';
+import RuleList from '../components/RuleList.astro';
+import TimelineRow from '../components/TimelineRow.astro';
+import { personJsonLd } from '../lib/seo';
+---
+
+<BaseLayout
+  title="About"
+  description="Senior software engineer in Dhaka. Six years building production systems for clients in Norway, the US and Bangladesh, now helping founders build AI products."
+  jsonLd={personJsonLd()}
+>
+  <section class="container hero">
+    <div class="text">
+      <p class="eyebrow">About</p>
+      <h1>I'm Mehedi. I build software people rely on.</h1>
+      <p class="lead">
+        Senior software engineer in Dhaka. Six years building production systems for clients in
+        Norway, the US and Bangladesh. Now focused on helping founders build AI products that earn
+        their place.
+      </p>
+    </div>
+    <Placeholder label="Headshot" radius="panel" class="headshot" />
+  </section>
+
+  <section class="container path">
+    <h2 class="h2-sm">The path so far</h2>
+    <ol class="timeline">
+      <TimelineRow
+        period="Now"
+        current
+        title="Building AI products in public"
+        text="An AI parenting Q&A app, shared week by week, and AI builds for founders."
+      />
+      <TimelineRow
+        period="2022 – now"
+        title="Senior Software Engineer, Brain Station 23"
+        text="3D well-data analysis for drilling engineers; a Norwegian hotel and cabin booking platform; shared React and Angular packages."
+      />
+      <TimelineRow
+        period="2020 – 2022"
+        title="Software Engineer, AITS Genesis"
+        text="ERP modules for sales, purchase, inventory and POS; a property management mobile app."
+      />
+    </ol>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <h2 class="h2-sm">How I work</h2>
+      <RuleList
+        size="small"
+        items={[
+          {
+            title: 'Small scope first',
+            text: 'Get one thing working for real users before adding the next.',
+          },
+          {
+            title: 'Honest trade-offs',
+            text: 'You hear the cost and the risk of each choice, in plain words.',
+          },
+          {
+            title: "Show, don't report",
+            text: 'A working demo every week instead of a status update.',
+          },
+          {
+            title: 'Leave it clean',
+            text: 'Code and docs your next developer can pick up on day one.',
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="container fit">
+    <div>
+      <h2>A good fit if you…</h2>
+      <ul>
+        <li>have an idea and need a first working version</li>
+        <li>want AI inside a product you already run</li>
+        <li>value straight answers over big promises</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Probably not a fit if you…</h2>
+      <ul>
+        <li>need the cheapest hourly rate</li>
+        <li>want a large team on day one</li>
+        <li>want AI added because it's trendy</li>
+      </ul>
+    </div>
+  </section>
+
+  <CTABand heading="Sounds like a match? Let's talk." />
+</BaseLayout>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+    padding-top: calc(80px * var(--space));
+    padding-bottom: calc(72px * var(--space));
+  }
+
+  .text {
+    flex: 1 1 480px;
+  }
+
+  .eyebrow {
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 5.5vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    margin-top: 28px;
+  }
+
+  .hero :global(.headshot) {
+    flex: 0 1 360px;
+    height: 440px;
+  }
+
+  .h2-sm {
+    margin-bottom: 40px;
+    font-size: clamp(28px, 3.5vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .path {
+    padding-top: calc(24px * var(--space));
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .band {
+    padding-block: calc(80px * var(--space));
+    background: var(--surface);
+  }
+
+  .fit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    padding-block: calc(80px * var(--space));
+  }
+
+  .fit > div {
+    flex: 1 1 400px;
+  }
+
+  .fit h2 {
+    margin-bottom: 20px;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .fit ul {
+    padding-left: 22px;
+    font-size: 17px;
+    line-height: 1.9;
+    color: var(--text-2);
+  }
+</style>

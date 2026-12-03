@@ -23,12 +23,34 @@ jobs:
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm format:check
-      - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+
+      # Preview build: drafts and /videos included so every template is tested.
+      - name: Build (preview, all content)
+        run: pnpm build
+        env:
+          PREVIEW_ALL: '1'
+          SITE_URL: http://localhost:4321
+      - name: E2E tests (preview build)
+        run: pnpm test:e2e
+      - name: Lighthouse budgets (SRS NFR-1)
+        run: pnpm dlx @lhci/cli@0.16.1 autorun
+
+      # Production build: what Railway ships.
+      - name: Build (production)
+        run: pnpm build
+      - name: Drafts and hidden pages are not published
+        run: |
+          test ! -e dist/client/videos/index.html
+          test ! -e dist/client/writing/three-questions-before-a-chatbot/index.html
+      - name: E2E tests (production build)
+        run: pnpm test:e2e
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
-          path: test-results/
+          name: test-reports
+          path: |
+            test-results/
+            .lighthouseci/
           retention-days: 7

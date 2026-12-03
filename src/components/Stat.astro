@@ -1,0 +1,48 @@
+---
+/** Big number + caption. `proof` for the Home strip, `result` (accent) for case-study results. */
+interface Props {
+  value: string;
+  label: string;
+  variant?: 'proof' | 'result';
+}
+
+const { value, label, variant = 'proof' } = Astro.props;
+---
+
+<div class:list={['stat', variant]}>
+  <div class="value">{value}</div>
+  <div class="label">{label}</div>
+</div>
+
+<style>
+  .stat {
+    flex: 1 1 200px;
+  }
+
+  .value {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 1.2;
+  }
+
+  .result {
+    flex-basis: 180px;
+  }
+
+  .result .value {
+    font-size: 48px;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+  }
+
+  .label {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .result .label {
+    margin-top: 0;
+  }
+</style>

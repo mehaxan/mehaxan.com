@@ -10,20 +10,47 @@ import http from 'node:http';
 process.env.ASTRO_NODE_AUTOSTART = 'disabled';
 const { handler } = await import('../dist/server/entry.mjs');
 
-/** CSP is tightened per integration in Milestone 4/5 as third-party origins are added. */
+/**
+ * One CSP for the whole site. Third-party origins, and why:
+ * - app.cal.com / cal.com: booking embed on /contact (FR-3)
+ * - challenges.cloudflare.com: Turnstile spam check on /contact (FR-1)
+ * - i.ytimg.com / youtube-nocookie.com: video thumbnails and click-to-play embeds (FR-5)
+ * - buttondown.com: newsletter signup on /writing (FR-4)
+ * - static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics (NFR-5)
+ */
+const CSP = {
+  'default-src': ["'self'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'", 'https://buttondown.com'],
+  'frame-ancestors': ["'none'"],
+  'object-src': ["'none'"],
+  'script-src': [
+    "'self'",
+    'https://app.cal.com',
+    'https://challenges.cloudflare.com',
+    'https://static.cloudflareinsights.com',
+  ],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:', 'https://i.ytimg.com', 'https://app.cal.com', 'https://cal.com'],
+  'font-src': ["'self'"],
+  'connect-src': [
+    "'self'",
+    'https://app.cal.com',
+    'https://buttondown.com',
+    'https://cloudflareinsights.com',
+  ],
+  'frame-src': [
+    'https://app.cal.com',
+    'https://cal.com',
+    'https://challenges.cloudflare.com',
+    'https://www.youtube-nocookie.com',
+  ],
+};
+
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': [
-    "default-src 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "img-src 'self' data:",
-    "font-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
-    "script-src 'self'",
-    "connect-src 'self'",
-    "object-src 'none'",
-  ].join('; '),
+  'Content-Security-Policy': Object.entries(CSP)
+    .map(([directive, sources]) => `${directive} ${sources.join(' ')}`)
+    .join('; '),
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',

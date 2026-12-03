@@ -1,0 +1,135 @@
+---
+/**
+ * /videos. Injected by astro.config.ts only when SHOW_VIDEOS is true, so
+ * placeholder videos are never published.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import LiteYouTube from '../components/LiteYouTube.astro';
+import PageIntro from '../components/PageIntro.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { site } from '../config/site';
+import { getVideos, seriesInfo } from '../lib/content';
+import { videoJsonLd } from '../lib/seo';
+
+const videos = await getVideos();
+const [latest, ...rest] = videos;
+const series = (Object.keys(seriesInfo) as (keyof typeof seriesInfo)[])
+  .map((key) => ({ key, ...seriesInfo[key], items: rest.filter((v) => v.data.series === key) }))
+  .filter((s) => s.items.length > 0);
+
+const jsonLd = videos
+  .filter((v) => v.data.youtubeId !== 'TODO')
+  .map((v) => videoJsonLd({ ...v.data }));
+---
+
+<BaseLayout
+  title="Videos"
+  description="Watch me build AI products step by step: real builds, real mistakes, and plain-English advice for founders."
+  jsonLd={jsonLd}
+>
+  <PageIntro
+    eyebrow="Videos"
+    title="Watch me build, step by step."
+    lead="Real builds, real mistakes, and plain-English advice for founders. A new video every week."
+  >
+    <ExternalLink slot="aside" class="btn" href={site.youtubeChannel}>
+      Subscribe on YouTube
+    </ExternalLink>
+  </PageIntro>
+
+  {latest && (
+    <section class="container latest" aria-label="Latest video">
+      <div class="player">
+        <LiteYouTube id={latest.data.youtubeId} title={latest.data.title} />
+      </div>
+      <div class="latest-text">
+        <p class="tag tag-accent">Latest · {seriesInfo[latest.data.series].label}</p>
+        <h2>{latest.data.title}</h2>
+        <p>{latest.data.description}</p>
+      </div>
+    </section>
+  )}
+
+  {series.map((s) => (
+    <section class="container series" aria-labelledby={`series-${s.key}`}>
+      <div class="series-head">
+        <h2 id={`series-${s.key}`}>{s.label}</h2>
+        <span>{s.caption}</span>
+      </div>
+      <div class="grid">
+        {s.items.map((video) => (
+          <VideoCard video={video} />
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .latest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+    padding-bottom: calc(80px * var(--space));
+  }
+
+  .player {
+    flex: 1 1 560px;
+  }
+
+  .latest-text {
+    flex: 1 1 320px;
+  }
+
+  .tag {
+    margin-bottom: 12px;
+  }
+
+  .latest h2 {
+    margin-bottom: 16px;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .latest-text > p:last-child {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+
+  .series {
+    padding-bottom: calc(72px * var(--space));
+  }
+
+  .series:last-child {
+    padding-bottom: calc(96px * var(--space));
+  }
+
+  .series-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .series-head h2 {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .series-head span {
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+</style>

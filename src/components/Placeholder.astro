@@ -1,0 +1,49 @@
+---
+/**
+ * Sage box standing in for an image or video that hasn't been supplied yet (SRS §9).
+ * The label is visible in dev so it's clear what goes where; production shows a plain box.
+ */
+interface Props {
+  label: string;
+  height?: string;
+  aspect?: string;
+  radius?: 'media' | 'panel';
+  class?: string;
+}
+
+const { label, height, aspect, radius = 'media', class: className } = Astro.props;
+const style = [height && `height: ${height}`, aspect && `aspect-ratio: ${aspect}`]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<div
+  class:list={['placeholder', `radius-${radius}`, className]}
+  style={style}
+  role="img"
+  aria-label={label}
+>
+  {import.meta.env.DEV && <span>[{label}]</span>}
+  <slot />
+</div>
+
+<style>
+  .placeholder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--placeholder);
+    color: var(--text-2);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .radius-media {
+    border-radius: var(--radius-media);
+  }
+
+  .radius-panel {
+    border-radius: var(--radius-panel);
+  }
+</style>

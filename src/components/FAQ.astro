@@ -1,0 +1,48 @@
+---
+/** Questions and answers using native <details>/<summary> (keyboard-operable by default). */
+interface Props {
+  items: { question: string; answer: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {items.map((item) => (
+    <details>
+      <summary>{item.question}</summary>
+      <p>{item.answer}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  details {
+    border-top: 1px solid var(--border);
+    padding-block: 12px;
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Native disclosure marker, as in the mockup; padding keeps a 44px hit area. */
+  summary {
+    padding-block: 9px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  summary::marker {
+    color: var(--accent);
+  }
+
+  p {
+    margin: 4px 0 8px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/** Case-study results as accent `Stat`s. Used inside MDX as <Results items={frontmatter.results} />. */
+import Stat from './Stat.astro';
+
+interface Props {
+  items: { value: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="results">
+  {items.map((item) => (
+    <Stat value={item.value} label={item.label} variant="result" />
+  ))}
+</div>
+
+<style>
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+</style>

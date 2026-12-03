@@ -1,0 +1,60 @@
+---
+/** Numbered steps with accent numerals (Home "How we'd work together", Contact "What happens next"). */
+interface Props {
+  steps: { title: string; text: string }[];
+  minWidth?: number;
+}
+
+const { steps, minWidth = 200 } = Astro.props;
+---
+
+<ol class="steps" style={`--step-min: ${minWidth}px`}>
+  {steps.map((step, i) => (
+    <li>
+      <div class="num" aria-hidden="true">
+        {i + 1}
+      </div>
+      <div class="title">
+        <span class="visually-hidden">Step {i + 1}: </span>
+        {step.title}
+      </div>
+      <p>{step.text}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: 1 1 var(--step-min);
+  }
+
+  .num {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.3;
+    color: var(--accent);
+  }
+
+  .title {
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-2);
+  }
+</style>

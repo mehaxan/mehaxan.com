@@ -1,0 +1,55 @@
+---
+/** Two full-width images side by side between case-study sections. Falls back to placeholders. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Placeholder from './Placeholder.astro';
+
+interface Item {
+  label: string;
+  src?: ImageMetadata;
+}
+
+interface Props {
+  items: [Item, Item];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="pair">
+  {items.map((item) =>
+    item.src ? (
+      <Image
+        src={item.src}
+        alt={item.label}
+        widths={[420, 840]}
+        sizes="(max-width: 900px) 100vw, 520px"
+      />
+    ) : (
+      <Placeholder label={item.label} height="300px" />
+    ),
+  )}
+</div>
+
+<style>
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    width: min(1080px, calc(100cqw - 2 * var(--gutter)));
+    margin: 8px 0 calc(56px * var(--space)) 50%;
+    transform: translateX(-50%);
+  }
+
+  .pair > :global(*) {
+    flex: 1 1 420px;
+    border-radius: var(--radius-media);
+    object-fit: cover;
+  }
+
+  @media (max-width: 480px) {
+    .pair > :global(*) {
+      flex-basis: 100%;
+    }
+  }
+</style>
