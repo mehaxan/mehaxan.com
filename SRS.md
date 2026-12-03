@@ -375,7 +375,7 @@ Claude Code should build with the defaults below and leave each value in `site.t
 
 | Item | Default used in the build | Where to change |
 | --- | --- | --- |
-| Contact email | `TODO@mehaxan.com` | `site.ts` |
+| Contact email | `hello@mehaxan.com` (Cloudflare Email Routing) | `site.ts` |
 | Cal.com event link | `cal.com/mehaxan/intro` | `site.ts` |
 | Newsletter provider | Buttondown | `site.ts` |
 | Email sending | Resend (free tier) | `src/pages/api/contact.ts` |

@@ -11,7 +11,7 @@ export const site = {
   url: 'https://mehaxan.com',
   description:
     'Mehedi Hasan is an AI product engineer in Dhaka who helps founders turn ideas into AI products that actually ship.',
-  email: 'TODO@mehaxan.com',
+  email: 'hello@mehaxan.com',
   /** Cal.com event path, without the domain. */
   calLink: 'mehaxan/intro',
   calEventName: '20-minute intro call',
